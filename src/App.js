@@ -7,44 +7,64 @@ import { useState } from "react";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 
 function App() {
-  const [products, setProducts] = useState([
-    {
-      title: "Men's hat, Brown hat, cowboy hat",
-      image: "https://m.media-amazon.com/images/I/71dWSzMsBpL._UY350_.jpg",
-      price: {
-        current: 34.95,
-        regular: 59.95,
-      },
-      shortDescription:
-        "Classic unisex hat crafted from durable cotton with an adjustable strap for a comfortable fit. Ideal for everyday wear, outdoor activities, and casual style.",
-      longDescription:
-        "Elevate your style with this classic unisex hat, designed for comfort, durability, and versatility. Made from high-quality, breathable cotton, this hat keeps you cool on sunny days while maintaining its shape wear after wear. The adjustable strap ensures a perfect fit for all head sizes, making it an ideal choice for men and women alike. Whether you're heading out for a casual day in the city, enjoying outdoor adventures, or simply adding a finishing touch to your outfit, this hat delivers effortless style. Its timeless design pairs seamlessly with any wardrobe, making it a must-have accessory for every season.",
-      details: {
-        material: "100% cotton",
-        fit: "Adjustable strap for all head sizes",
-        style: "Classic, unisex, versatile for any outfit",
-        care: "Hand wash recommended to preserve shape and color",
-      },
-    },
-  ]);
+  const [products, setProducts] = useState([]);
   const [cart, setCart] = useState([]);
+  const [amountToAdd, setAmountToAdd] = useState({});
   const [form, setForm] = useState({
     title: "",
     price: "",
     shortDesc: "",
     longDesc: "",
+    amountToAdd: 1,
   });
 
-  console.log(products);
+  function addToCart(product) {
+    const qty = amountToAdd[product.id] || 1;
+    const existingItem = cart.find((item) => item.id === product.id);
+
+    if (existingItem) {
+      setCart(
+        cart.map((item) =>
+          item.id === product.id ? { ...item, amount: item.amount + qty } : item
+        )
+      );
+    } else {
+      setCart([...cart, { ...product, amount: qty }]);
+    }
+    setAmountToAdd((prev) => ({ ...prev, [product.id]: 1 }));
+  }
+
+  function addAmount(id) {
+    setAmountToAdd((prev) => ({ ...prev, [id]: (prev[id] || 1) + 1 }));
+  }
+
+  function subtractAmount(id) {
+    setAmountToAdd((prev) => ({
+      ...prev,
+      [id]: Math.max((prev[id] || 1) - 1, 1),
+    }));
+  }
+
   return (
     <div className="app">
-      <Navigation />
+      <Navigation cart={cart} amountToAdd={amountToAdd} />
       <Homepage products={products} />
       <AddProductForm
-        state={{ form, products }}
-        setState={{ setForm, setProducts }}
+        products={products}
+        cart={cart}
+        setState={setProducts}
+        setCart={setCart}
+        form={form}
+        setForm={setForm}
       />
-      <ProductDetail products={products} />
+      <ProductDetail
+        products={products}
+        onAddToCart={addToCart}
+        amount={amountToAdd}
+        setAmountToAdd={setAmountToAdd}
+        addAmount={addAmount}
+        subtractAmount={subtractAmount}
+      />
     </div>
   );
 }

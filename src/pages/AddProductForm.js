@@ -1,22 +1,28 @@
-function AddProductForm({ state, setState }) {
-  const {
-    form: { title, price, shortDesc, longDesc },
-    products,
-  } = state;
-  const { setForm, setProducts } = setState;
+import { useState } from "react";
 
-  const handleSubmit = (e) => {
+function AddProductForm({ products, cart, setState, setCart, form, setForm }) {
+  const { title, price, shortDesc, longDesc } = form;
+
+  function handleSubmit(e) {
     e.preventDefault();
-    setProducts([...products, state.form]);
+    const newProduct = {
+      id: crypto.randomUUID(),
+      title,
+      price: { current: parseFloat(price), regular: parseFloat(price) * 1.5 },
+      shortDesc,
+      longDesc,
+    };
+    setState([...products, newProduct]);
     setForm({
       title: "",
       price: "",
       shortDesc: "",
       longDesc: "",
     });
-  };
+  }
+
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} id="add_products">
       <TitleInput value={title} setForm={setForm} />
       <PriceInput value={price} setForm={setForm} />
       <ShortDescInput value={shortDesc} setForm={setForm} />
@@ -39,7 +45,7 @@ function TitleInput({ value, setForm }) {
         required
         value={value}
         onChange={(e) =>
-          setForm((prevForm) => ({ ...prevForm, title: e.target.value }))
+          setForm((prev) => ({ ...prev, title: e.target.value }))
         }
       />
     </div>
@@ -54,10 +60,11 @@ function PriceInput({ value, setForm }) {
         id="number_input"
         type="number"
         placeholder="e.g. 234"
+        min={0}
         required
         value={value}
         onChange={(e) =>
-          setForm((prevForm) => ({ ...prevForm, price: e.target.value }))
+          setForm((prev) => ({ ...prev, price: e.target.value }))
         }
       />
     </div>
@@ -75,7 +82,7 @@ function ShortDescInput({ value, setForm }) {
         placeholder="Summarize your product."
         value={value}
         onChange={(e) =>
-          setForm((prevForm) => ({ ...prevForm, shortDesc: e.target.value }))
+          setForm((prev) => ({ ...prev, shortDesc: e.target.value }))
         }
       ></textarea>
     </div>
@@ -92,7 +99,7 @@ function LongDescInput({ value, setForm }) {
         placeholder="Explain why the customer should buy it"
         value={value}
         onChange={(e) =>
-          setForm((prevForm) => ({ ...prevForm, longDesc: e.target.value }))
+          setForm((prev) => ({ ...prev, longDesc: e.target.value }))
         }
       ></textarea>
     </div>

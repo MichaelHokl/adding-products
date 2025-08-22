@@ -1,6 +1,6 @@
 function Homepage({ products }) {
   return (
-    <div className="hero">
+    <div id="hero" className="hero">
       <h1>Welcome to React Shop</h1>
       <h2>
         Sell your products <strong>without</strong> a transaction fee.
@@ -8,22 +8,7 @@ function Homepage({ products }) {
 
       <p>Simply add your products and get paid.</p>
 
-      {products.length === 0 ? (
-        <a href="/add-products">Add Your First Product</a>
-      ) : (
-        <div>
-          <h2>Recently Added</h2>
-          <ul>
-            {products.map((product) => (
-              <li>
-                <img src={product.image} alt="product.title" />
-                <p></p>
-                <span>Price: </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <a href="#add_products">Add A Product</a>
     </div>
   );
 }

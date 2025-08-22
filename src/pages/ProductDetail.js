@@ -1,11 +1,18 @@
 import { use, useState } from "react";
 import { shippingPolicy } from "../Data/products.js";
 
-function ProductDetail({ products }) {
+function ProductDetail({
+  products,
+  onAddToCart,
+  amount,
+  setAmountToAdd,
+  addAmount,
+  subtractAmount,
+}) {
   return (
     <div className="product_details_container">
       {products.map((product, index) => (
-        <div className="product_details" key={index}>
+        <div className="product_details" key={product.id}>
           <h3>{product.title}</h3>
           <img src={product.image} alt={product.title} />
           <p className="price">
@@ -15,6 +22,37 @@ function ProductDetail({ products }) {
               ${product.price.regular.toFixed(2)}
             </span>
           </p>
+          <div className="adding_to_cart">
+            <button
+              className="add_to_cart_button"
+              onClick={() => onAddToCart(product)}
+            >
+              Add To Cart
+            </button>
+            <button
+              className="amount_button"
+              onClick={() => addAmount(product.id)}
+            >
+              +
+            </button>
+            <input
+              type="number"
+              min="1"
+              value={amount[product.id] || 1}
+              onChange={(e) =>
+                setAmountToAdd((prev) => ({
+                  ...prev,
+                  [product.id]: parseInt(e.target.value) || 1,
+                }))
+              }
+            ></input>
+            <button
+              className="amount_button"
+              onClick={() => subtractAmount(product.id)}
+            >
+              -
+            </button>
+          </div>
           <p>{product.shortDescription}</p>
           <div className="accordion">
             <Accordion product={product} />
@@ -35,21 +73,7 @@ function Accordion({ product }) {
         curOpen={curOpen}
         onOpen={setCurOpen}
       >
-        <p>{product.longDescription}</p>
-        <ul className="accordion_details">
-          <li>
-            <strong>Material:</strong> {product.details.material}
-          </li>
-          <li>
-            <strong>Fit:</strong> {product.details.fit}
-          </li>
-          <li>
-            <strong>Style:</strong> {product.details.style}
-          </li>
-          <li>
-            <strong>Care:</strong> {product.details.care}
-          </li>
-        </ul>
+        <p>{product.longDesc}</p>
       </AccordionItem>
       <AccordionItem
         title="Shipping details"
